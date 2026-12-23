@@ -54,7 +54,7 @@ class PaywallTest {
         val d = dialog()
         val text = message(d)
         assertTrue(text, text.contains("Free trial: 30 days left"))
-        assertTrue(text, text.contains(activity.getString(R.string.buy_body)))
+        assertTrue(text, text.contains(activity.getString(R.string.buy_body, activity.getString(R.string.section_about))))
         assertEquals("Buy for £2.99", d.getButton(AlertDialog.BUTTON_POSITIVE).text)
         assertEquals(activity.getString(R.string.buy_restore), d.getButton(AlertDialog.BUTTON_NEUTRAL).text)
         click(d, AlertDialog.BUTTON_POSITIVE)
