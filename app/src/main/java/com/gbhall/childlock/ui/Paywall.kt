@@ -21,7 +21,7 @@ object Paywall {
             is FeatureGate.Access.Trial -> trialLine(activity, access)
             else -> activity.getString(R.string.trial_over) + ". " + activity.getString(R.string.trial_over_body)
         }
-        builder.setMessage(lead + "\n\n" + activity.getString(R.string.buy_body))
+        builder.setMessage(lead + "\n\n" + activity.getString(R.string.buy_body, activity.getString(R.string.section_about)))
             .setPositiveButton(buyLabel(activity)) { _, _ -> buy(activity) }
             .setNegativeButton(R.string.pro_not_now, null)
             .setNeutralButton(R.string.buy_restore) { _, _ -> restore(activity) }

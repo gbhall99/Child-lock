@@ -4,6 +4,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.Button
 import android.widget.TextView
+import com.gbhall.childlock.R
 import com.gbhall.childlock.TestSupport
 import com.gbhall.childlock.settings.SettingsRepository
 import org.junit.Assert.assertEquals
@@ -47,6 +48,98 @@ class SetupActivityTest {
         assertNotNull(done)
         assertFalse(done!!.isEnabled)
         assertTrue(texts(a.window.decorView).any { it.contains(a.getString(com.gbhall.childlock.R.string.perm_overlay)) })
+    }
+
+    private fun enableHelper(on: Boolean) {
+        val flat = android.content.ComponentName(TestSupport.app, com.gbhall.childlock.guard.GuardAccessibilityService::class.java).flattenToString()
+        android.provider.Settings.Secure.putString(TestSupport.app.contentResolver, android.provider.Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES, if (on) flat else "")
+    }
+
+    private fun shows(a: SetupActivity, id: Int): Boolean = texts(a.window.decorView).contains(a.getString(id))
+
+    private fun openButtons(a: SetupActivity): Int {
+        fun count(v: View): Int = (if (v is Button && v.text == a.getString(R.string.setup_open)) 1 else 0) +
+            (if (v is ViewGroup) (0 until v.childCount).sumOf { count(v.getChildAt(it)) } else 0)
+        return count(a.window.decorView)
+    }
+
+    @Test
+    fun `only the current step has a button, so steps cannot be done out of order`() {
+        ShadowSettings.setCanDrawOverlays(false)
+        enableHelper(false)
+        val a = Robolectric.buildActivity(SetupActivity::class.java).setup().get()
+        assertEquals(1, openButtons(a))
+        assertEquals(null, button(a, a.getString(R.string.setup_escape_ack)))
+        assertTrue(texts(a.window.decorView).any { it.contains(a.getString(R.string.setup_overlay_flip)) })
+        assertTrue(shows(a, R.string.setup_step_later))
+    }
+
+    @Test
+    @Config(sdk = [35])
+    fun `where Android lists every app, the step says to find Child Lock first`() {
+        ShadowSettings.setCanDrawOverlays(false)
+        val a = Robolectric.buildActivity(SetupActivity::class.java).setup().get()
+        assertTrue(texts(a.window.decorView).contains("1. " + a.getString(R.string.setup_overlay_find_tap)))
+        assertTrue(texts(a.window.decorView).contains("2. " + a.getString(R.string.setup_overlay_flip)))
+    }
+
+    // Before Android 13, where a sideloaded install (as the tests are) has no "Restricted setting" hint to show instead.
+    @Test
+    @Config(sdk = [26])
+    fun `coming back without the switch on says what was missed`() {
+        ShadowSettings.setCanDrawOverlays(false)
+        val c = Robolectric.buildActivity(SetupActivity::class.java).setup()
+        val a = c.get()
+        assertFalse(shows(a, R.string.setup_overlay_missed))
+        button(a, a.getString(R.string.setup_open))!!.performClick()
+        assertEquals(android.provider.Settings.ACTION_MANAGE_OVERLAY_PERMISSION, shadowOf(a).nextStartedActivity.action)
+        c.pause().resume()
+        assertTrue(shows(a, R.string.setup_overlay_missed))
+        ShadowSettings.setCanDrawOverlays(true)
+        c.pause().resume()
+        assertFalse(shows(a, R.string.setup_overlay_missed))
+    }
+
+    @Test
+    fun `the shortcut on without the helper is named as the mistake`() {
+        ShadowSettings.setCanDrawOverlays(true)
+        enableHelper(false)
+        val flat = android.content.ComponentName(TestSupport.app, com.gbhall.childlock.guard.GuardAccessibilityService::class.java).flattenToString()
+        android.provider.Settings.Secure.putString(TestSupport.app.contentResolver, "accessibility_button_targets", flat)
+        val a = Robolectric.buildActivity(SetupActivity::class.java).setup().get()
+        assertTrue(shows(a, R.string.setup_guard_shortcut_only))
+    }
+
+    @Test
+    fun `the overlay switch brings the guide back without a press of back`() {
+        ShadowSettings.setCanDrawOverlays(false)
+        val c = Robolectric.buildActivity(SetupActivity::class.java).setup()
+        val a = c.get()
+        button(a, a.getString(R.string.setup_open))!!.performClick()
+        c.pause()
+        shadowOf(TestSupport.app).clearNextStartedActivities()
+        TestSupport.idle(2_000)
+        assertEquals("not before the switch is on", null, shadowOf(TestSupport.app).nextStartedActivity)
+        ShadowSettings.setCanDrawOverlays(true)
+        TestSupport.idle(1_000)
+        assertEquals(SetupActivity::class.java.name, shadowOf(TestSupport.app).nextStartedActivity?.component?.className)
+    }
+
+    @Test
+    fun `the guide comes back by itself only while it is waiting`() {
+        ShadowSettings.setCanDrawOverlays(false)
+        SetupActivity.returnIfWaiting(TestSupport.app)
+        assertEquals("never pops up unasked", null, shadowOf(TestSupport.app).nextStartedActivity)
+        val c = Robolectric.buildActivity(SetupActivity::class.java).setup()
+        val a = c.get()
+        button(a, a.getString(R.string.setup_open))!!.performClick()
+        shadowOf(TestSupport.app).clearNextStartedActivities()
+        c.pause()
+        SetupActivity.returnIfWaiting(TestSupport.app)
+        assertEquals(SetupActivity::class.java.name, shadowOf(TestSupport.app).nextStartedActivity?.component?.className)
+        c.resume()
+        SetupActivity.returnIfWaiting(TestSupport.app)
+        assertEquals("once back, it stays quiet", null, shadowOf(TestSupport.app).nextStartedActivity)
     }
 
     @Test

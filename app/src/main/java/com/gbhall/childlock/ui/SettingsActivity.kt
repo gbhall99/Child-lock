@@ -473,6 +473,8 @@ class SettingsActivity : Activity() {
         if (access !is FeatureGate.Access.Purchased) {
             cardView.addView(divider())
             cardView.addView(row(getString(R.string.buy_restore), getString(R.string.buy_restore_desc), actionButton(getString(R.string.buy_restore_go)) { Paywall.restore(this) }.also { it.tag = "restore" }))
+            cardView.addView(divider())
+            cardView.addView(row(getString(R.string.redeem_title), getString(R.string.redeem_desc), actionButton(getString(R.string.redeem_go)) { open(URL_REDEEM) }.also { it.tag = "redeem" }))
         }
     }
 
@@ -480,6 +482,7 @@ class SettingsActivity : Activity() {
         super.onStart()
         if (purchaseCard != null) {
             Billing.addListener(billingListener)
+            Billing.backend.connect(this)
             renderPurchase()
         }
     }
@@ -501,6 +504,8 @@ class SettingsActivity : Activity() {
 
     companion object {
         const val EXTRA_PAGE = "page"
+        /** Opens the Play Store's own redeem page; the purchase it grants arrives like any other. */
+        const val URL_REDEEM = "https://play.google.com/redeem"
         const val URL_SOURCE = "https://github.com/gbhall99/Child-lock"
         const val URL_PRIVACY = "https://github.com/gbhall99/Child-lock/blob/main/PRIVACY.md"
         const val URL_LICENCE = "https://github.com/gbhall99/Child-lock/blob/main/LICENSE"

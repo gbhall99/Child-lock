@@ -50,7 +50,7 @@ object GestureText {
     }
 
     /** Power and volume down is Samsung's restart; on every other phone it takes a screenshot. */
-    private fun isSamsung(): Boolean = android.os.Build.MANUFACTURER.equals("samsung", ignoreCase = true)
+    fun isSamsung(): Boolean = android.os.Build.MANUFACTURER.equals("samsung", ignoreCase = true)
 
     /** How to force a restart when nothing else works; the lock never survives one. */
     fun forceRestart(context: Context): String =

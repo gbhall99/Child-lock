@@ -192,7 +192,7 @@
     <string name="trial_over_body">Buy Child Lock once to keep locking.</string>
     <string name="help_trial">Everything works free for 30 days. After that, one purchase unlocks the app for good on this Google account. Unlocking never needs the purchase.</string>
     <string name="buy_title">Buy Child Lock</string>
-    <string name="buy_body">One purchase, no subscription. Google Play restores it on any phone signed in to your Google account.</string>
+    <string name="buy_body">One purchase, no subscription. Google Play restores it on any phone signed in to your Google account.\n\nGot a code? Redeem it under %1$s on the home screen.</string>
     <string name="buy">Buy</string>
     <string name="buy_for">Buy for %1$s</string>
     <string name="buy_done">Bought. Thank you.</string>
@@ -201,6 +201,9 @@
     <string name="buy_restore">Restore purchase</string>
     <string name="buy_restore_desc">Bought before, on this Google account.</string>
     <string name="buy_restore_go">Restore</string>
+    <string name="redeem_title">Got a code?</string>
+    <string name="redeem_desc">Enter it in Google Play to unlock the app without paying, then come back here.</string>
+    <string name="redeem_go">Redeem</string>
     <string name="pro_not_now">Not now</string>
     <string name="pro_preview_expired">Preview the trial as over (test builds only)</string>
     <string name="toast_store_unavailable">Google Play isn’t available right now. Check you’re signed in, then try again.</string>
@@ -242,11 +245,29 @@
 
     <!-- Setup guide -->
     <string name="setup_title">Three quick steps</string>
-    <string name="setup_progress">%1$d of %2$d done. Each step opens an Android setting.</string>
+    <string name="setup_progress">Step %1$d of %2$d. Follow the blue card; the next one opens when it’s done.</string>
     <string name="setup_all_done">All set. You’re ready to hand the phone over.</string>
     <string name="setup_nice">Nice to have</string>
-    <string name="setup_overlay_desc">Switch on “Allow display over other apps”.</string>
-    <string name="setup_guard_desc">Choose “Child Lock helper”, switch it on, tap Allow.</string>
+    <string name="setup_step_done">Finished</string>
+    <string name="setup_step_later">Comes next</string>
+    <string name="setup_next_screen">On the next screen:</string>
+    <string name="setup_numbered">%1$d. %2$s</string>
+    <string name="setup_overlay_find">Find “Child Lock” in the list of apps. You may need to scroll.</string>
+    <string name="setup_overlay_find_tap">Find “Child Lock” in the list of apps and tap it. You may need to scroll.</string>
+    <string name="setup_overlay_flip">Switch on “Allow display over other apps”.</string>
+    <string name="setup_overlay_flip_samsung">Turn on its switch. No switch? Tap “Child Lock” first.</string>
+    <string name="setup_overlay_switch">Allow display over other apps</string>
+    <string name="setup_overlay_toast">Find “Child Lock” and switch it on</string>
+    <string name="setup_overlay_missed">Not switched on yet. Open settings again, find “Child Lock” and turn its switch on.</string>
+    <string name="setup_guard_why">Makes the volume buttons unlock, and stops little fingers leaving the app.</string>
+    <string name="setup_guard_find">Find “Child Lock helper” and tap it. Look under “Downloaded apps”.</string>
+    <string name="setup_guard_find_samsung">Tap “Installed apps”, then “Child Lock helper”.</string>
+    <string name="setup_guard_flip">Turn on the top switch. Leave any “shortcut” switch off.</string>
+    <string name="setup_guard_allow">Android shows a warning, as it does for every app like this. Tap Allow.</string>
+    <string name="setup_guard_switch">Use Child Lock helper</string>
+    <string name="setup_guard_toast">Find “Child Lock helper”, turn on the top switch, tap Allow</string>
+    <string name="setup_guard_missed">Not switched on yet. Open settings again, tap “Child Lock helper”, turn on the top switch, then tap Allow.</string>
+    <string name="setup_guard_shortcut_only">That was the shortcut, not the helper. Open settings again, turn the shortcut off and the top switch on, then tap Allow.</string>
     <string name="setup_notifications_desc">A quiet reminder in the notifications panel while locked.</string>
     <string name="setup_tile">Lock button in Quick Settings</string>
     <string name="setup_tile_desc">Lock with one tap from the swipe-down panel.</string>

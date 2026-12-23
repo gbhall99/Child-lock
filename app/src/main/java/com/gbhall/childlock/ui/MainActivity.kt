@@ -80,12 +80,13 @@ class MainActivity : Activity() {
         repo = SettingsRepository.get(this)
         setContentView(buildContent(repo.load()))
         LockController.addListener(stateListener)
-        Billing.backend.connect(this)
         Billing.addListener(billingListener)
     }
 
     override fun onResume() {
         super.onResume()
+        // On every visit, so a code redeemed in the Play Store counts as soon as the parent is back.
+        Billing.backend.connect(this)
         if (!setupShown && !repo.setupDismissed && SetupActivity.isNeeded(this)) {
             setupShown = true
             startActivity(Intent(this, SetupActivity::class.java))
@@ -168,25 +169,20 @@ class MainActivity : Activity() {
         addView(trialRow, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(6) })
     }
 
+    /** Missing permissions are always fixed in the guide, which says what to press on Android's own screens. */
+    private fun openGuide() = startActivity(Intent(this, SetupActivity::class.java))
+
     private fun attentionCard(): View {
         attentionCard = card(getString(R.string.section_attention), R.drawable.ic_warning) {
             overlayRow = row(
                 getString(R.string.perm_overlay), getString(R.string.perm_overlay_desc),
-                actionButton(getString(R.string.turn_on)) {
-                    repo.overlayAttempted = true
-                    startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:$packageName")))
-                },
+                actionButton(getString(R.string.turn_on)) { openGuide() },
                 null, R.drawable.ic_layers, Palette.ORANGE,
             )
             addView(overlayRow)
             helperRow = row(
                 getString(R.string.perm_accessibility), getString(R.string.perm_accessibility_desc),
-                actionButton(getString(R.string.turn_on)) {
-                    Disclosures.accessibility(this@MainActivity) {
-                        repo.overlayAttempted = true
-                        startActivity(GuardAccessibilityService.settingsIntent(this@MainActivity))
-                    }
-                },
+                actionButton(getString(R.string.turn_on)) { openGuide() },
                 null, R.drawable.ic_shield, Palette.ORANGE,
             )
             addView(helperRow)
@@ -290,7 +286,7 @@ class MainActivity : Activity() {
         val s = repo.load()
         if (!Settings.canDrawOverlays(this)) {
             toast(R.string.toast_no_overlay_permission)
-            startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:$packageName")))
+            openGuide()
             return
         }
         if (lockPreflight(s) != null) return

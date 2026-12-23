@@ -186,27 +186,80 @@ opted in for 14 continuous days** before they can apply for production.
 
 1. Test and release → Closed testing → Create track (Alpha is fine).
 2. Promote the internal release into it, or upload the same bundle.
-3. Testers → create an email list, paste the 12+ addresses, save. Copy the
-   opt-in link.
-4. Send the message below. The 14 days count from when 12 have opted in
+3. Testers → Google Groups → enter the group's address, save. Copy the
+   opt-in link: https://play.google.com/apps/testing/ai.inovata.childlock
+   It only works for people who have **already joined the group**, so never
+   send it without the group link in front of it.
+4. In the group's settings, let people join directly ("Anyone can join"), so
+   nobody waits for approval. Paste the welcome message below.
+5. Send the invitation below. The 14 days count from when 12 have opted in
    and stayed in, so chase stragglers on day one.
-5. After 14 days the Dashboard offers **Apply for production**. Answer the
+6. After 14 days the Dashboard offers **Apply for production**. Answer the
    short questions honestly (how testers were recruited, what was found).
 
-Message to testers:
+Replace `GROUP` with the group's name, as in its address
+`https://groups.google.com/g/GROUP`.
+
+Invitation (WhatsApp, text or email):
 
 ```
-Subject: Help me test Child Lock (14 days, five minutes of effort)
+Would you help me test Child Lock, my Android app that lets a child watch a video or a call without their taps doing anything?
 
-I have built a small Android app for parents: Child Lock lets you hand your phone to a child with a video or a call on screen, and every tap or swipe does nothing until you press volume up then volume down. Google requires 12 testers to keep a new app installed for 14 days before it can go live, and I would be grateful if you were one of them.
+It takes 5 minutes. On your Android phone, do these IN ORDER:
 
-What to do:
-1. Open this link on your Android phone, signed in with your Google account: <opt-in link>
-2. Tap "Become a tester", then "Download it on Google Play" and install.
-3. Open it once and run the three-step setup. Try locking with volume up, volume down, and unlocking the same way.
-4. Keep it installed for two weeks. You do not have to use it again, but if you have a child handy, do, and tell me what happened.
+1️⃣ JOIN THE GROUP FIRST
+https://groups.google.com/g/GROUP
+Sign in with the Google account you use for the Play Store, then press the "Join group" button. The next link won't work until you have.
 
-It has no ads, no accounts and no internet permission. It is free for 30 days; if you see a price after that, ignore it, the test does not need it. Reply with anything odd, especially on Samsung or Xiaomi phones. Thank you.
+2️⃣ BECOME A TESTER
+https://play.google.com/apps/testing/ai.inovata.childlock
+Press "Become a tester".
+
+3️⃣ INSTALL
+https://play.google.com/store/apps/details?id=ai.inovata.childlock
+Open the app and follow the blue card.
+
+Please keep it installed for at least 14 days. As a thank you I'll send you a code that makes it yours for good, free.
+
+Stuck on "App not available"? You haven't joined the group yet, or you joined with a different Google account.
+```
+
+Group welcome message, and the same text as the group description (the
+description is what people see before they join):
+
+```
+👋 Welcome to the Child Lock testers.
+
+FIRST: press the "Join group" button on this page. If you can't see it, sign in with the Google account you use for the Play Store. Nothing below works until you have joined.
+
+THEN, on your Android phone:
+1. Become a tester: https://play.google.com/apps/testing/ai.inovata.childlock
+2. Install the app: https://play.google.com/store/apps/details?id=ai.inovata.childlock
+3. Open it and follow the blue card.
+
+"App not available"? You haven't joined yet, or you joined with a different Google account. Just joined? Wait a few minutes and try again.
+
+Please keep the app installed for at least 14 days. Testers get it free for good: ask me for your code.
+```
+
+### Free for good, for testers
+
+Each tester gets their own promo code for `childlock_full`. Redeeming it is a
+real purchase at no charge, held by Google Play like a paid one, so the app
+needs nothing special and the 30-day trial stops mattering.
+
+1. Play Console → Child Lock → Monetise → Promo codes (Promotions) → create a
+   promotion for the one-time product `childlock_full`, one-time-use codes.
+   Google allows 500 per app per quarter, and a promotion lasts up to a year.
+2. **Redeem one yourself first.** Google does not document whether codes work
+   while the app is only in closed testing.
+3. Send each tester a different code, privately. A code works once, so one
+   posted in the group goes to whoever is quickest.
+
+```
+Thank you for testing Child Lock! Here is your code to keep it for good, free:
+https://play.google.com/redeem?code=CODE
+Open it on your phone, press Redeem, then open Child Lock. The About page should say "Bought". The code works once, so it's just for you.
 ```
 
 Cover at least one Samsung, one Pixel and one Xiaomi if you can: those three

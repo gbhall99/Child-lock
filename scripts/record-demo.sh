@@ -310,8 +310,20 @@ choose_handover() {
 
 # Warm everything up off camera: the app's first start, and the hand-over app.
 log "warming up"
+adb shell appops set "$PKG" SYSTEM_ALERT_WINDOW deny   # install -g grants it, so "default" would still allow
 launch .ui.MainActivity
 wait_text "Three quick steps" 60 >/dev/null && log "setup guide up" || log "WARNING: setup guide not seen during warm-up"
+# Why the guide did or did not come back by itself.
+return_log() { { echo "--- return log ---"; adb logcat -d 2>/dev/null | grep -E 'SetupActivity|Background activity|ActivitySecurity|ActivityStarter' | tail -15; dumpsys_top; } | tee -a "$LOG"; }
+dumpsys_top() { adb shell dumpsys activity activities | grep -E 'topResumedActivity|Hist ' | head -8; }
+# The first step: Android's list of apps, and the guide returning once allowed.
+still 0-overlay-step
+if tap_text "Open settings" 10; then
+  sleep 5; still 0b-overlay-list
+  adb shell appops set "$PKG" SYSTEM_ALERT_WINDOW allow
+  wait_text "Step 2 of 3" 12 >/dev/null && log "guide came back by itself after the overlay switch" || { log "WARNING: guide did not come back after the overlay switch"; return_log; }
+fi
+adb shell appops set "$PKG" SYSTEM_ALERT_WINDOW allow
 adb shell input keyevent KEYCODE_HOME >/dev/null; sleep 1
 choose_handover
 adb shell input keyevent KEYCODE_HOME >/dev/null; sleep 1
@@ -327,6 +339,7 @@ for try in $(seq 1 50); do adb shell ls /sdcard/demo.mp4 >/dev/null 2>&1 && brea
 REC_T0=$(date +%s.%N)
 sleep 0.5
 
+RETURNED=0
 # 1. Setup guide and the accessibility disclosure.
 fresh_guide
 scene "The setup guide"; sleep 2.5; still 1-setup; scene_end
@@ -342,6 +355,8 @@ if tap_text "Open settings" 10 && wait_text "Why Child Lock needs this" 10 >/dev
   c=$(wait_text "Allow" 10)
   scene "Allow"; [ -n "$c" ] && tap_at "$c"; sleep 2; scene_end
   still 4-a11y-allowed
+  if wait_text "Got it" 12 >/dev/null; then log "guide came back by itself after the helper switch"; RETURNED=1
+  else log "WARNING: guide did not come back after the helper switch"; return_log; fi
 fi
 for try in 1 2 3 4; do adb shell settings get secure enabled_accessibility_services | grep -q "$PKG" && break; sleep 2; done
 if ! adb shell settings get secure enabled_accessibility_services | grep -q "$PKG"; then
@@ -351,8 +366,10 @@ if ! adb shell settings get secure enabled_accessibility_services | grep -q "$PK
 fi
 ensure_guard && log "helper is bound" || log "WARNING: helper not bound"
 
-# 2. Back to the guide: acknowledge the way out, finish.
-fresh_guide
+# 2. The guide's last step: acknowledge the way out, finish. Only restarted
+# when it did not come back by itself: a force-stop switches the helper off,
+# and the guide then asks for it again.
+if [ "$RETURNED" = 0 ]; then fresh_guide; ensure_guard; launch .ui.MainActivity; fi
 c=$(wait_text "Got it" 10)
 if [ -n "$c" ]; then
   scene "The way out is explained first"; sleep 2.5; tap_at "$c"; sleep 1.5; scene_end

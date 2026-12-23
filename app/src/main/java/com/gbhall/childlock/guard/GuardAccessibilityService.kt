@@ -36,6 +36,7 @@ import com.gbhall.childlock.lock.lockRefusal
 import com.gbhall.childlock.settings.GestureType
 import com.gbhall.childlock.settings.LockSettings
 import com.gbhall.childlock.settings.SettingsRepository
+import com.gbhall.childlock.ui.SetupActivity
 
 /**
  * The "Child Lock helper". While unlocked it only remembers the foreground app,
@@ -182,6 +183,7 @@ class GuardAccessibilityService : AccessibilityService(), AutoLockEngine.Listene
         SettingsRepository.get(this).addChangeListener(settingsListener)
         LockController.addListener(stateListener)
         rebuildKeyGesture()
+        SetupActivity.returnIfWaiting(this)
     }
 
     override fun onUnbind(intent: Intent?): Boolean {

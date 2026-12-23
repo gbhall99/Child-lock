@@ -37,7 +37,8 @@ that sits over every other app.
 ### In the app
 
 The first time Child Lock opens it runs a short setup assistant: one step at
-a time, one tap each, and it detects completion when you come back. Two steps
+a time, with the exact moves for the Android screen behind each button. It
+comes back by itself once the switch is on, and says what was missed if not. Two steps
 are required (Display over other apps, Accessibility guard), two are optional
 (notifications, the Quick Settings tile, which Android adds after a single
 confirmation). If Android shows "App was denied access" for a sideloaded

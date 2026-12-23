@@ -90,6 +90,14 @@ class MainActivityTrialTest {
     }
 
     @Test
+    fun `coming back from the store asks it again, so a redeemed code counts at once`() {
+        val c = Robolectric.buildActivity(MainActivity::class.java).setup()
+        val before = FakeBilling.current.connects
+        c.pause().stop().restart().start().resume()
+        assertEquals(before + 1, FakeBilling.current.connects)
+    }
+
+    @Test
     fun `the about page shows the purchase state with buy and restore, then just bought`() {
         val c = Robolectric.buildActivity(SettingsActivity::class.java, SettingsActivity.intent(TestSupport.app, SettingsActivity.Page.ABOUT)).setup()
         val a = c.get()
@@ -98,10 +106,13 @@ class MainActivityTrialTest {
         assertNotNull(root.findViewWithTag<Button>("buy"))
         root.findViewWithTag<Button>("restore").performClick()
         assertEquals(1, FakeBilling.current.restores)
+        root.findViewWithTag<Button>("redeem").performClick()
+        assertEquals(SettingsActivity.URL_REDEEM, shadowOf(a).nextStartedActivity.dataString)
         FakeBilling.purchase(a)
         assertTrue(UiTestSupport.texts(root).contains(a.getString(R.string.buy_status_purchased)))
         assertNull(root.findViewWithTag<Button>("buy"))
         assertNull(root.findViewWithTag<Button>("restore"))
+        assertNull(root.findViewWithTag<Button>("redeem"))
         c.pause().stop().destroy()
     }
 
