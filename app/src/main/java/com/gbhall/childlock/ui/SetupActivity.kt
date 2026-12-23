@@ -174,7 +174,8 @@ class SetupActivity : Activity() {
                 main.postDelayed(overlayWatch, WATCH_MS)
             },
             instructions = overlayInstructions(),
-            switchName = getString(R.string.app_name),
+            // Samsung puts the switch next to the app's name in the list.
+            switchName = getString(if (GestureText.isSamsung()) R.string.app_name else R.string.setup_overlay_switch),
             extra = if (overlay) null else restrictedHint ?: missed(SENT_OVERLAY, R.string.setup_overlay_missed),
         )
         list += Step(
