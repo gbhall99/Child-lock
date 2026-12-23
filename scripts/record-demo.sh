@@ -310,7 +310,7 @@ choose_handover() {
 
 # Warm everything up off camera: the app's first start, and the hand-over app.
 log "warming up"
-adb shell appops set "$PKG" SYSTEM_ALERT_WINDOW default
+adb shell appops set "$PKG" SYSTEM_ALERT_WINDOW deny   # install -g grants it, so "default" would still allow
 launch .ui.MainActivity
 wait_text "Three quick steps" 60 >/dev/null && log "setup guide up" || log "WARNING: setup guide not seen during warm-up"
 # Why the guide did or did not come back by itself.
