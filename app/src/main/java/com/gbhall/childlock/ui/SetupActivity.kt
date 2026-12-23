@@ -244,7 +244,9 @@ class SetupActivity : Activity() {
         sentFor = what
         waitingSince = SystemClock.elapsedRealtime()
         try {
-            startActivity(intent)
+            // In a task of its own: Android 15 will not let an app bring its screen
+            // forward from underneath another app's in the same task.
+            startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK))
             // The instructions are out of sight from here, so the first one goes along.
             Toast.makeText(this, toastRes, Toast.LENGTH_LONG).show()
         } catch (e: Exception) {
@@ -436,6 +438,7 @@ class SetupActivity : Activity() {
             val since = waitingSince
             waitingSince = 0L
             if (since == 0L || SystemClock.elapsedRealtime() - since > WAIT_MS) return
+            Log.i(TAG, "Switched on; returning to the guide")
             try {
                 context.startActivity(
                     Intent(context, SetupActivity::class.java)

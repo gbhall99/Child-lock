@@ -83,7 +83,9 @@ class SetupActivityTest {
         assertTrue(texts(a.window.decorView).contains("2. " + a.getString(R.string.setup_overlay_flip)))
     }
 
+    // Before Android 13, where a sideloaded install (as the tests are) has no "Restricted setting" hint to show instead.
     @Test
+    @Config(sdk = [26])
     fun `coming back without the switch on says what was missed`() {
         ShadowSettings.setCanDrawOverlays(false)
         val c = Robolectric.buildActivity(SetupActivity::class.java).setup()
