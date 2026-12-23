@@ -111,6 +111,21 @@ class SetupActivityTest {
     }
 
     @Test
+    fun `the overlay switch brings the guide back without a press of back`() {
+        ShadowSettings.setCanDrawOverlays(false)
+        val c = Robolectric.buildActivity(SetupActivity::class.java).setup()
+        val a = c.get()
+        button(a, a.getString(R.string.setup_open))!!.performClick()
+        c.pause()
+        shadowOf(TestSupport.app).clearNextStartedActivities()
+        TestSupport.idle(2_000)
+        assertEquals("not before the switch is on", null, shadowOf(TestSupport.app).nextStartedActivity)
+        ShadowSettings.setCanDrawOverlays(true)
+        TestSupport.idle(1_000)
+        assertEquals(SetupActivity::class.java.name, shadowOf(TestSupport.app).nextStartedActivity?.component?.className)
+    }
+
+    @Test
     fun `the guide comes back by itself only while it is waiting`() {
         ShadowSettings.setCanDrawOverlays(false)
         SetupActivity.returnIfWaiting(TestSupport.app)

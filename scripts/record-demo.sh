@@ -314,7 +314,8 @@ adb shell appops set "$PKG" SYSTEM_ALERT_WINDOW default
 launch .ui.MainActivity
 wait_text "Three quick steps" 60 >/dev/null && log "setup guide up" || log "WARNING: setup guide not seen during warm-up"
 # Why the guide did or did not come back by itself.
-return_log() { { echo "--- return log ---"; adb logcat -d 2>/dev/null | grep -E 'SetupActivity|Background activity|ActivitySecurity|ActivityStarter' | tail -15; } >>"$LOG"; }
+return_log() { { echo "--- return log ---"; adb logcat -d 2>/dev/null | grep -E 'SetupActivity|Background activity|ActivitySecurity|ActivityStarter' | tail -15; dumpsys_top; } | tee -a "$LOG"; }
+dumpsys_top() { adb shell dumpsys activity activities | grep -E 'topResumedActivity|Hist ' | head -8; }
 # The first step: Android's list of apps, and the guide returning once allowed.
 still 0-overlay-step
 if tap_text "Open settings" 10; then

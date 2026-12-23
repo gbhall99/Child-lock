@@ -2,7 +2,6 @@ package com.gbhall.childlock.ui
 
 import android.Manifest
 import android.app.Activity
-import android.app.AppOpsManager
 import android.app.StatusBarManager
 import android.content.ComponentName
 import android.content.Context
@@ -72,7 +71,6 @@ class SetupActivity : Activity() {
     /** Which permission the parent was last sent to Android settings for, so a return without it can be explained. */
     private var sentFor: String? = null
     private val main = Handler(Looper.getMainLooper())
-    private var overlayWatch: AppOpsManager.OnOpChangedListener? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -168,11 +166,12 @@ class SetupActivity : Activity() {
             required = true, done = overlay, actionLabel = getString(R.string.setup_open),
             action = {
                 repo.overlayAttempted = true
-                watchOverlay()
                 openAndroidSettings(
                     Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:$packageName")),
                     SENT_OVERLAY, R.string.setup_overlay_toast,
                 )
+                stopWatchingOverlay()
+                main.postDelayed(overlayWatch, WATCH_MS)
             },
             instructions = overlayInstructions(),
             switchName = getString(R.string.app_name),
@@ -252,27 +251,20 @@ class SetupActivity : Activity() {
         } catch (e: Exception) {
             Log.w(TAG, "Could not open Android settings", e)
             waitingSince = 0L
-            stopWatchingOverlay()
         }
     }
 
-    /** Android says when the overlay switch flips; the guide then comes back without a hunt for the back button. */
-    private fun watchOverlay() {
-        stopWatchingOverlay()
-        val ops = getSystemService(AppOpsManager::class.java) ?: return
-        val listener = AppOpsManager.OnOpChangedListener { _, changed ->
-            // Arrives on a binder thread, and slightly before canDrawOverlays agrees.
-            if (changed == packageName) main.postDelayed({ if (Settings.canDrawOverlays(this)) returnIfWaiting(this) }, OP_SETTLE_MS)
+    /** Looks for the overlay switch while the parent is in Android settings, and brings the guide back once it is on. */
+    private val overlayWatch = object : Runnable {
+        override fun run() {
+            when {
+                Settings.canDrawOverlays(this@SetupActivity) -> returnIfWaiting(applicationContext)
+                waitingSince != 0L && SystemClock.elapsedRealtime() - waitingSince < WAIT_MS -> main.postDelayed(this, WATCH_MS)
+            }
         }
-        ops.startWatchingMode(AppOpsManager.OPSTR_SYSTEM_ALERT_WINDOW, packageName, listener)
-        overlayWatch = listener
     }
 
-    private fun stopWatchingOverlay() {
-        overlayWatch?.let { getSystemService(AppOpsManager::class.java)?.stopWatchingMode(it) }
-        overlayWatch = null
-        main.removeCallbacksAndMessages(null)
-    }
+    private fun stopWatchingOverlay() = main.removeCallbacks(overlayWatch)
 
     /** How to unlock with the current settings, the touch backup if there is one, and the forced restart. */
     private fun escapeText(): String {
@@ -423,7 +415,7 @@ class SetupActivity : Activity() {
         private const val STATE_SENT_FOR = "sent_for"
         private const val SENT_OVERLAY = "overlay"
         private const val SENT_HELPER = "helper"
-        private const val OP_SETTLE_MS = 300L
+        private const val WATCH_MS = 500L
         private const val WAIT_MS = 3 * 60_000L
 
         /** When the guide last sent the parent to Android settings; 0 once they are back. */
